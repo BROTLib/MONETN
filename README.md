@@ -240,7 +240,7 @@ rate 0.5 s while moving, 1 s idle. Events/logs are published to `MONETN/Log` via
 **Roof close on serious errors** (MONETcommon#24 step 7, D9), as on MONET/S: right
 after the watchdog, `MAIN` calls `RoofControl.Close()` every scan while
 `TelescopeControl.bCloseRoofRequest` is set (MONETcommon >= 0.13.0: axis error,
-hydraulics error, E-stop, safety error, power failure = `NOT mainReady`; latched,
+hydraulics error, E-stop, safety error, power failure = `NOT ready`; latched,
 cleared by a telescope reset once no cause is active), but only in automatic mode
 (cabinet selector) and only while `MAIN.bRoofCloseOnErrorEnable` is TRUE. Set that
 variable FALSE via ADS for test runs; it is not persistent and is TRUE again after
