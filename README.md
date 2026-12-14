@@ -24,7 +24,9 @@ software are shared) and was later renamed/refactored to MONETN. STELLA1
 remnants in the repository: the stale `Mappings.xml` still uses the old PLC
 instance name `TIPC^STELLA1Runtime^STELLA1Runtime Instance`, the older
 `MONET.tsproj` revision references `..\STELLA1\MONET.tsproj` for the drive
-modules, and `FB_MonetTelescopeControl` logs `'STELLA1 startup finished'`.
+modules. `FB_MonetTelescopeControl` logged `'STELLA1 startup finished'` up to
+MONETcommon 0.23.0; since then it logs `'MONET/N startup finished'` (its
+`sTelescopeName` input, set in MAIN).
 
 The legacy README stub (`# STELLA1 / Configuration`: PLC `CX-7A03E9`, AMS
 Net-ID `5.122.3.233.1.1`, IP `161.72.132.76`) is **out of date / only partially
@@ -120,7 +122,8 @@ MAIN
 ├── TelescopeControl   : FB_MonetTelescopeControl     (MONETcommon, telescope state machine)
 ├── PendantControl     : FB_MonetPendantControl       (MONETcommon)
 ├── MqttWatchdog       : FB_MonetMqttWatchdog         (MONETcommon)
-└── Diagnostics        : FB_MonetDiagnostics          (MONETcommon)
+├── Diagnostics        : FB_MonetDiagnostics          (MONETcommon)
+└── Hmi                : BROTLib.FB_HmiGateway        (BROTLib, HMI gateway)
 ```
 
 ### MAIN
@@ -139,6 +142,16 @@ switch:
 It also blinks the error lamp according to error priority (safety > axis >
 oil > cover/hydraulics) and publishes `electronics/base/MainReady` /
 `MasterError` every 5 s.
+
+### HMI gateway
+
+`MAIN.Hmi` (`BROTLib.FB_HmiGateway`, contract `specs/design/ui-tiers-and-hmi-gateway.md` in BROTLib) is called once per
+scan, unconditionally, after the telescope call and before the axis blocks. It gets the telescope (alt-az, also as
+`I_TelescopeStatus`), `CabinetControl` (`I_Cabinet`), `SafetyHandling` (`I_SafetyDiagnostics`), the axes azimuth, elevation,
+derotator (descriptors `stHmi*Info` in `MAIN`), the focus, covers, hydraulics and brake (one block, two kinds) and the roof.
+Not wired: dome, filter, Nasmyth (MONET/N has none) and the RA/Dec telescope input. The Local/Remote switch is the cabinet key
+`inKeyLocal` (TRUE = Local); `CabinetControl` also passes it to `fbComm`, which then refuses MQTT motion verbs on Local.
+`PendantActive` is the pendant enable key; the pendant itself does not read the switch yet (MONETcommon M2).
 
 ### Telescope and axes
 
@@ -227,7 +240,7 @@ rate 0.5 s while moving, 1 s idle. Events/logs are published to `MONETN/Log` via
 **Roof close on serious errors** (MONETcommon#24 step 7, D9), as on MONET/S: right
 after the watchdog, `MAIN` calls `RoofControl.Close()` every scan while
 `TelescopeControl.bCloseRoofRequest` is set (MONETcommon >= 0.13.0: axis error,
-hydraulics error, E-stop, safety error, power failure = `NOT mainReady`; latched,
+hydraulics error, E-stop, safety error, power failure = `NOT ready`; latched,
 cleared by a telescope reset once no cause is active), but only in automatic mode
 (cabinet selector) and only while `MAIN.bRoofCloseOnErrorEnable` is TRUE. Set that
 variable FALSE via ADS for test runs; it is not persistent and is TRUE again after

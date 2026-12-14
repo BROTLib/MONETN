@@ -3,8 +3,7 @@
   <POU Name="MAIN" Id="{0fe844df-7078-44d3-bc48-268e6c994874}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
-	ready				: BOOL;		// power monitoring phaseOK (published as electronics/base/MainReady)
-	mainReady			: BOOL;		// what gates the power-on (bMainReady): phaseOK without the L3 voltage guard WARNING, see below
+	ready				: BOOL;		// power monitoring phaseOK, gates the power-on (published as electronics/base/MainReady)
 	error				: BOOL;		// error stat on drive, power or hydraulics
 	brakeClearing		: BOOL := FALSE;	//	open brake
 	
@@ -34,6 +33,7 @@ VAR
 	// TRUE = enabled; set FALSE via ADS for test runs. Not persistent: back to TRUE at every PLC start (the safe default).
 	bRoofCloseOnErrorEnable	: BOOL := TRUE;
 	Diagnostics			: FB_MonetDiagnostics(comm := fbComm);	// diagnostics/base/* telemetry, on change + 30 s heartbeat (MONETcommon)
+	Hmi					: BROTLib.FB_HmiGateway;	// X10: HMI gateway (contract specs/design/ui-tiers-and-hmi-gateway.md in BROTLib), fixed path MAIN.Hmi, see the call below
 
 	// MONETcommon#24 step 5: Power/Park/Slew/Goto switches of the Telescope Visu (pattern of MONETS#72). The Visu sets the bit, the
 	// body calls the method and clears the bit. The Visu must not write bPower/bPark/bSlew/bGoto: they become edge-triggered inputs.
@@ -54,6 +54,8 @@ VAR
 	// Switches that show a state (enable, move) follow the block at the end of the scan; push buttons are cleared by the body.
 	bVisuHydraulicsEnable	: BOOL;		// HydraulicsControl.Enable
 	bVisuHydraulicsReset	: BOOL;		// HydraulicsControl.Reset()
+	bVisuCoverOpen			: BOOL;		// CoverControl.Open() (MONETN#83: the Visu cannot write the outputs bOpen/bClose since HalfBROT 0.15.0)
+	bVisuCoverClose			: BOOL;		// CoverControl.Close()
 	bVisuBrakeClose			: BOOL;		// HydraulicsControl.CloseBrake()
 	bVisuBrakeOpen			: BOOL;		// shows HydraulicsControl.BrakeOpen only: the brake is opened by the cabinet switch (brakeClearing)
 	bVisuMoveAzimuth		: BOOL;		// AzimuthControl.MoveAxis
@@ -73,6 +75,35 @@ VAR CONSTANT
 	fbPointing			: FB_PointingModelForward(AOFF := 0.0, BNP := 0.41799581014823517, AN_A := -0.0005399238415356825, AE_A := 0.0010943700155200701, NPAE := 0.3540915955287274,
                                                   EOFF := 0.0, AN_E := -0.0015387935505830619, AE_E := 0.0028384915610841777, TF := 0.07539398326327973);
 	fbPointingInverse	: FB_PointingModelInversion(fbPointing := fbPointing);
+	// MONETcommon#272 (0.24.0): an axis error under motion stops the healthy axes with their drives (MC_Stop) at these dynamics,
+	// while the shared brake clamps for a faulty Az/El. 0.0 = the NC parameters of the axis (Az 3 deg/s^2, jerk 1; El 3, jerk 2;
+	// Der 3.7, jerk 1.65), too soft against the brake. Within the NC maximum deceleration (Az/El 10, Der 20). To be confirmed with
+	// the scope in checklist 4.5.
+	// MONETcommon#286 (0.27.0): every other stop (stop, the abort stop of an interrupted move, park/gohome over a move) at the
+	// stop dynamics: the NC deceleration with a jerk of 20 instead of the NC jerk (1-2), with which a stop at speed kept
+	// accelerating and ran on 12-16 deg (2026-11-13). Every other field keeps the default of ST_MotionConfig.
+	stMotion			: BROTLib.ST_MotionConfig := (
+		fAzimuthFastStopDeceleration	:= 6.0,	fAzimuthFastStopJerk	:= 20.0,
+		fElevationFastStopDeceleration	:= 6.0,	fElevationFastStopJerk	:= 20.0,
+		fDerotatorFastStopDeceleration	:= 3.7,	fDerotatorFastStopJerk	:= 20.0,	// derotator: not on the brake; as its stop (#286), never softer
+		fAzimuthStopDeceleration		:= 3.0,	fAzimuthStopJerk		:= 20.0,
+		fElevationStopDeceleration		:= 3.0,	fElevationStopJerk		:= 20.0,
+		fDerotatorStopDeceleration		:= 3.7,	fDerotatorStopJerk		:= 20.0);	// derotator: the NC deceleration, jerk 20 (NC 1.65: ran on 26-31 deg)
+
+	// X10 axis descriptors of the HMI gateway (contract section 5.2/6). fMin/fMax are the ONLY limit of HMI jog and MoveAxisTo (no horizon or
+	// pole check in the gateway). PROPOSED values, to be reviewed by the project owner in the PR and verified on site before the HMI is
+	// released for maintenance: a target just outside each limit is rejected, a jog stops at each limit. They lie inside the PLC target limits
+	// of the axis blocks (azimuth -72..495, elevation 0..90, derotator -170..300, see the calls below). fMaintVelocity = slow velocity of an
+	// HMI MoveAxisTo (deg/s), proposed; 0 would use the axis's current velocity. bCanEnable stays FALSE (contract O10: axis enable in manual
+	// mode depends on the brake key, undecided). The focus has no descriptor limits: they come from FocusControl.MinPosition/MaxPosition.
+	stHmiAzimuthInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.azimuth', eRole := BROTLib.E_HmiAxisRole.azimuth, sUnit := 'deg',
+													fMin := -70.0, fMax := 493.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 1.0);
+	stHmiElevationInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.altitude', eRole := BROTLib.E_HmiAxisRole.altitude, sUnit := 'deg',
+													fMin := 2.0, fMax := 88.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 0.5);
+	stHmiDerotatorInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.derotator', eRole := BROTLib.E_HmiAxisRole.derotator, sUnit := 'deg',
+													fMin := -168.0, fMax := 298.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 1.0);
+	stHmiFocusInfo		: BROTLib.ST_HmiAxisInfo := (sName := 'axis.focus', eRole := BROTLib.E_HmiAxisRole.focus, sUnit := 'mm',
+													bCanJog := TRUE, bCanHome := FALSE, bCanEnable := FALSE, bCanMoveTo := TRUE);	// focus homing is bManualHome, not in I_Focus (O10)
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[(* 
@@ -98,6 +129,14 @@ IF bVisuHydraulicsReset THEN
 	bVisuHydraulicsReset := FALSE;
 	HydraulicsControl.Reset();
 END_IF
+IF bVisuCoverOpen THEN
+	bVisuCoverOpen := FALSE;
+	CoverControl.Open();
+END_IF
+IF bVisuCoverClose THEN
+	bVisuCoverClose := FALSE;
+	CoverControl.Close();
+END_IF
 IF bVisuBrakeClose THEN
 	bVisuBrakeClose := FALSE;
 	HydraulicsControl.CloseBrake();
@@ -113,7 +152,14 @@ IF bVisuMoveDerotator <> DerotatorControl.MoveAxis THEN
 END_IF
 
 // run cabinet
-CabinetControl(iTelescope := TelescopeControl);	// parks the telescope while the cabinet is too hot (MONETcommon#32)
+CabinetControl(
+	iTelescope			:= TelescopeControl,	// parks the telescope while the cabinet is too hot (MONETcommon#32)
+	// X1 I_Cabinet view for the HMI gateway and the comm layer; the values are those of the previous scan (SafetyHandling and PendantControl run later)
+	bEstop				:= SafetyHandling.estop,
+	bSafetyError		:= SafetyHandling.error,
+	bSafetyAckPending	:= SafetyHandling.RestartPending,
+	bPendantActive		:= PendantControl.bEnable	// the enable key of the pendant (conservative: key on = pendant holds authority)
+);
 
 // telescope mode
 IF CabinetControl.KeyLocal THEN
@@ -187,22 +233,11 @@ END_IF
 // telescope is ready when power available
 PowerMonitoring(phaseOK => ready);
 
-// The L3 voltage guard WARNING (EL3483) has been TRUE on MONET/N all along (seen 2026-10-27 before the update, nothing
-// used it). Wiring bMainReady (MONETcommon#11) made it block every power-on, so the power-on ignores that one warning
-// for now. The L3 voltage guard ERROR and every other power guard still block. TODO: find out why L3 warns (real
-// undervoltage or a threshold in the EL3483 settings), then use `ready` again. `ready` itself, and so the MainReady
-// telemetry, is unchanged and still shows the warning.
-mainReady := NOT PowerMonitoring.FrequencyGuardWarning AND NOT PowerMonitoring.FrequencyGuardError AND
-	NOT PowerMonitoring.QualityGuardWarning AND NOT PowerMonitoring.QualityGuardError AND
-	NOT PowerMonitoring.UnbalanceGuardWarning AND NOT PowerMonitoring.UnbalanceGuardError AND
-	NOT PowerMonitoring.L1VoltageGuardWarning AND NOT PowerMonitoring.L1VoltageGuardError AND
-	NOT PowerMonitoring.L2VoltageGuardWarning AND NOT PowerMonitoring.L2VoltageGuardError AND
-	NOT PowerMonitoring.L3VoltageGuardError;
-
 // only run TelescopeControl in automatic mode
 IF eTelescopeMode = E_TelescopeMode.automatic THEN
 	TelescopeControl(
 		telescopeConfig := telescopeConfig,
+		sTelescopeName	:= 'MONET/N',				// log: "MONET/N startup finished"
 		fbCovers 		:= CoverControl,
 		fbBrake 		:= HydraulicsControl,
 		fbHydraulics 	:= HydraulicsControl,
@@ -214,7 +249,8 @@ IF eTelescopeMode = E_TelescopeMode.automatic THEN
 		fbPointingInverse := fbPointingInverse,
 		bEstopTriggered := SafetyHandling.estop,	// M5: was never wired, see MONETcommon#11
 		bSafetyError	:= SafetyHandling.error,		// MONETcommon#155: closes the brake opened in the Wake&Shake window; FALSE = not enforced
-		bMainReady		:= mainReady				// M5: was computed and published but never wired, see MONETcommon#11 (without the L3 warning, see above)
+		bMainReady		:= ready,				// M5: was computed and published but never wired, see MONETcommon#11
+		stMotion		:= stMotion					// MONETcommon#272: the fast-stop dynamics, see the declaration
 	);
 ELSE
     // Invalidate startup readiness and publish its heartbeat without running automatic motion in manual mode.
@@ -222,9 +258,31 @@ ELSE
     TelescopeControl.SuspendAutomatic(
         bEstopIn		:= SafetyHandling.estop,
         bSafetyErrorIn	:= SafetyHandling.error,
-        bMainReadyIn	:= mainReady);
+        bMainReadyIn	:= ready);
 END_IF
 TelescopeAuxiliary();
+
+// X10 HMI gateway. ONCE PER SCAN, UNCONDITIONALLY (no IF, RETURN or mode branch around it), after the telescope call and BEFORE the axis
+// blocks below: the dead-man of the HMI jog lives in the gateway and a jog level it writes is read by the axis in the same scan
+// (contract section 7.5; review checklist in the PR).
+Hmi.aipAxes[1] := AzimuthControl;	Hmi.astAxisInfo[1] := stHmiAzimuthInfo;
+Hmi.aipAxes[2] := ElevationControl;	Hmi.astAxisInfo[2] := stHmiElevationInfo;
+Hmi.aipAxes[3] := DerotatorControl;	Hmi.astAxisInfo[3] := stHmiDerotatorInfo;
+Hmi(
+	ipAltAz			:= TelescopeControl,		// alt-az mount (derived), the telescope status below is the same object
+	ipCabinet		:= CabinetControl,
+	ipFocus			:= FocusControl,
+	stFocusInfo		:= stHmiFocusInfo,
+	ipCovers		:= CoverControl,
+	ipHydraulics	:= HydraulicsControl,	// one block, two kinds (I_Hydraulics and I_Brake)
+	ipBrake			:= HydraulicsControl,
+	ipRoof			:= RoofControl,
+	ipTelescopeStatus	:= TelescopeControl,	// Suspended replaces bTelescopeRunsInLocal where wired
+	ipSafety		:= SafetyHandling,
+	sTelescopeName		:= 'MONET/N',	// shown in the BROTweb header (ST_HmiStatus.sTelescopeName)
+	bTelescopeRunsInLocal	:= FALSE		// Local suspends the telescope control (MONETcommon FB_MonetTelescopeControl.SuspendAutomatic)
+	// not wired: ipRaDec (alt-az), ipDome, ipFilter, ipNasmyth (MONET/N has none)
+);
 
 // run all control FBs
 CoverControl(
@@ -279,7 +337,9 @@ RoofControl(
 	min_position_2 	:= 0,
 	max_position_2 	:= 202,
 	max_position_diff	:= 3,
-	limit_slowdown	:= 5
+	limit_slowdown	:= 5,
+	// MONETN#85: the E-stop circuit cuts the roof drives; without this a repeated Close() ends in a stall error
+	drives_enabled	:= NOT SafetyHandling.estop
 );
 PendantControl(
 	eTelescopeMode	:= eTelescopeMode,	// MONETcommon#177: unwired it is off; the pendant gates on it from MONETcommon 0.18.0
@@ -298,10 +358,10 @@ MqttWatchdog(bConnected := fbComm.bConnected, iTelescope := TelescopeControl, iR
 // is active. Only in automatic mode (cabinet selector), the same condition as the TelescopeControl call above, and only
 // while bRoofCloseOnErrorEnable. Called every scan while requested, like the watchdog: Close() only sets the roof target
 // speed (nothing when already closed), so repeating it is harmless, and it re-issues the close after a roof reset.
-// E-stop: the E-stop circuit also cuts the roof drives, so the close cannot act during the E-stop; the request stays
-// latched and the close takes effect after the release and restart of the roof drives (a roof error latched meanwhile
-// needs a roof reset first).
-// Power failure here means NOT mainReady (the bMainReady of the TelescopeControl call, without the L3 warning, see above).
+// E-stop: the E-stop circuit also cuts the roof drives, so the close cannot act during the E-stop. RoofControl holds
+// the roofs while SafetyHandling.estop is TRUE (drives_enabled, MONETN#85), so no stall error latches; the request
+// stays latched and the close takes effect as soon as the E-stop state is gone.
+// Power failure here means NOT ready (the bMainReady of the TelescopeControl call).
 IF bRoofCloseOnErrorEnable AND eTelescopeMode = E_TelescopeMode.automatic AND TelescopeControl.bCloseRoofRequest THEN
 	RoofControl.Close();
 END_IF
@@ -323,6 +383,7 @@ fbComm(
 	sTopicLog		:= 'MONETN/Log',
 	Telescope		:= TelescopeControl,
 	AltAzTelescope  := TelescopeControl,
+	Cabinet			:= CabinetControl,	// X9: with the switch on Local the MQTT motion and reset verbs are refused (BROTLib F_MqttVerbIsMotion)
 	Focus			:= FocusControl,
 	Roof			:= RoofControl
 );
