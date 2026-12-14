@@ -139,6 +139,9 @@ switch:
   clearing operated locally) or `off`;
 - key remote → **automatic** mode (`E_TelescopeMode.automatic`).
 
+In local mode the brake-clear key releases the Az/El brake only while all mirror covers are open; for maintenance, hold the Reset button while turning the key on
+([MONETcommon](https://github.com/BROTLib/MONETcommon#brake-release-at-the-cabinet-302)).
+
 It also blinks the error lamp according to error priority (safety > axis >
 oil > cover/hydraulics) and publishes `electronics/base/MainReady` /
 `MasterError` every 5 s.
