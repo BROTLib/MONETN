@@ -302,12 +302,14 @@ HydraulicsControl(
 );
 ElevationControl(
 	stIn			:= GVL_IO.stElevationIn,
+	bMonitorDriveState := TRUE,	// needs the InfoData State/AdsAddr links of the drive (nEcState, stEcAddr)
 	fCalibPosition 	:= 25.8657627917962052,
 	fbCovers 		:= CoverControl, 
 	fbBrake 		:= HydraulicsControl
 );
 AzimuthControl(
 	stIn			:= GVL_IO.stAzimuthIn,
+	bMonitorDriveState := TRUE,
 	fCalibPosition	:=  211.355503610763347,
 	fMinPosition	:= -72.0,
 	fMaxPosition	:= 495.0,
@@ -315,6 +317,7 @@ AzimuthControl(
 );
 DerotatorControl(
 	stIn			:= GVL_IO.stDerotatorIn,
+	bMonitorDriveState := TRUE,
 	fMinPosition		:= -170.0,
 	fMaxPosition		:= 300.0
 );	//
