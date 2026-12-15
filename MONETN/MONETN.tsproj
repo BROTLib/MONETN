@@ -12777,16 +12777,22 @@ DOUT9 1.0]]></Comment>
 				<Link VarA="PlcTask Inputs^GVL_IO.stAzimuthIn^nDiagnostic" VarB="AT^Diagnostic number"/>
 				<Link VarA="PlcTask Inputs^GVL_IO.stAzimuthIn^nDigitalInputs" VarB="AT^Digital inputs, state"/>
 				<Link VarA="PlcTask Inputs^GVL_IO.stAzimuthIn^nTorque" VarB="AT^Torque/force feedback value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.stAzimuthIn^nEcState" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.stAzimuthIn^stEcAddr" VarB="InfoData^AdsAddr"/>
 			</OwnerB>
 			<OwnerB Name="TIID^Device 5 (EtherCAT)^Derotator (AX5206-0000-0214)">
 				<Link VarA="PlcTask Inputs^GVL_IO.stDerotatorIn^nDiagnostic" VarB="AT 1^Diagnostic number"/>
 				<Link VarA="PlcTask Inputs^GVL_IO.stDerotatorIn^nDigitalInputs" VarB="AT 1^Digital inputs, state"/>
 				<Link VarA="PlcTask Inputs^GVL_IO.stDerotatorIn^nTorque" VarB="AT 1^Actual torque/force generating current"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.stDerotatorIn^nEcState" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.stDerotatorIn^stEcAddr" VarB="InfoData^AdsAddr"/>
 			</OwnerB>
 			<OwnerB Name="TIID^Device 5 (EtherCAT)^Elevation (AX5125-0000-0214)">
 				<Link VarA="PlcTask Inputs^GVL_IO.stElevationIn^nDiagnostic" VarB="AT^Diagnostic number"/>
 				<Link VarA="PlcTask Inputs^GVL_IO.stElevationIn^nDigitalInputs" VarB="AT^Digital inputs, state"/>
 				<Link VarA="PlcTask Inputs^GVL_IO.stElevationIn^nTorque" VarB="AT^Torque/force feedback value"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.stElevationIn^nEcState" VarB="InfoData^State"/>
+				<Link VarA="PlcTask Inputs^GVL_IO.stElevationIn^stEcAddr" VarB="InfoData^AdsAddr"/>
 			</OwnerB>
 			<OwnerB Name="TIID^Device 5 (EtherCAT)^Term 11 (EK1100)^Term 12 (EL2008)">
 				<Link VarA="PlcTask Outputs^MAIN.RoofControl.roofs[1].motors[1].reset_drive" VarB="Channel 1^MAIN.RoofControl.roofs[1].motors[1].reset_drive"/>

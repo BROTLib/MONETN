@@ -328,14 +328,14 @@ HydraulicsControl(
 );
 ElevationControl(
 	stIn			:= GVL_IO.stElevationIn,
-	bMonitorDriveState := FALSE,	// TRUE needs the InfoData State/AdsAddr links of the drive in XAE (nEcState, stEcAddr); not set up yet, so drive monitoring is off
+	bMonitorDriveState := TRUE,	// the InfoData State/AdsAddr links of the drive (nEcState, stEcAddr) are in XAE, all three drives read OP (2026-12-15)
 	fCalibPosition 	:= 25.8657627917962052,
 	fbCovers 		:= CoverControl, 
 	fbBrake 		:= HydraulicsControl
 );
 AzimuthControl(
 	stIn			:= GVL_IO.stAzimuthIn,
-	bMonitorDriveState := FALSE,
+	bMonitorDriveState := TRUE,
 	fCalibPosition	:=  211.355503610763347,
 	fMinPosition	:= -72.0,
 	fMaxPosition	:= 495.0,
@@ -343,7 +343,7 @@ AzimuthControl(
 );
 DerotatorControl(
 	stIn			:= GVL_IO.stDerotatorIn,
-	bMonitorDriveState := FALSE,
+	bMonitorDriveState := TRUE,
 	fMinPosition		:= -250.0,	// new cable wrap 2026-12-15; the NC soft ends (-259/270) are outside
 	fMaxPosition		:= 265.0
 );	//
