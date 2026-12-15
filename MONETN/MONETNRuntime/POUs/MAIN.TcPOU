@@ -104,7 +104,7 @@ VAR CONSTANT
 	stHmiDerotatorInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.derotator', eRole := BROTLib.E_HmiAxisRole.derotator, sUnit := 'deg',
 													fMin := -168.0, fMax := 298.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 1.0);
 	stHmiFocusInfo		: BROTLib.ST_HmiAxisInfo := (sName := 'axis.focus', eRole := BROTLib.E_HmiAxisRole.focus, sUnit := 'mm',
-													bCanJog := TRUE, bCanHome := FALSE, bCanEnable := FALSE, bCanMoveTo := TRUE);	// focus homing is bManualHome, not in I_Focus (O10)
+													bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE);	// Homing button: I_Focus.ManualHome (cam homing); the Home button (go to the park position) is set in the body
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[(* 
@@ -289,11 +289,14 @@ Hmi.aipAxes[3] := DerotatorControl;	Hmi.astAxisInfo[3] := stHmiDerotatorInfo;
 Hmi.astAxisInfo[1].bCanGoHome := TRUE;	Hmi.astAxisInfo[1].fHome := telescopeConfig.azimuthHome;
 Hmi.astAxisInfo[2].bCanGoHome := TRUE;	Hmi.astAxisInfo[2].fHome := telescopeConfig.elevationHome;
 Hmi.astAxisInfo[3].bCanGoHome := TRUE;	Hmi.astAxisInfo[3].fHome := telescopeConfig.derotatorHome;
+// The focus slot takes its descriptor from stFocusInfo (not from astAxisInfo): "Home" goes to the park position, a MoveFocus
+// within FocusControl.MinPosition..MaxPosition (0.5..91.5, the park position 53.8 is inside)
+Hmi.stFocusInfo := stHmiFocusInfo;
+Hmi.stFocusInfo.bCanGoHome := TRUE;	Hmi.stFocusInfo.fHome := telescopeConfig.focusPark;
 Hmi(
 	ipAltAz			:= TelescopeControl,		// alt-az mount (derived), the telescope status below is the same object
 	ipCabinet		:= CabinetControl,
 	ipFocus			:= FocusControl,
-	stFocusInfo		:= stHmiFocusInfo,
 	ipCovers		:= CoverControl,
 	ipHydraulics	:= HydraulicsControl,	// one block, two kinds (I_Hydraulics and I_Brake)
 	ipBrake			:= HydraulicsControl,
@@ -351,7 +354,8 @@ FocusControl(
 	// limit switches at 0 and fHomingPosition; targets stay 0.5 mm inside (MONETcommon#122)
 	fMinPosition	:= 0.5,
 	fMaxPosition	:= 91.5,
-	fVelocity		:= 0.2
+	fVelocity		:= 0.2,
+	bHomeOutsideAutomatic := TRUE	// the HMI Homing button works with the key on Local (telescope mode manual or off)
 );
 RoofControl(
 	min_speed		:= 10000,
