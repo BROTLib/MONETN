@@ -269,6 +269,10 @@ TelescopeAuxiliary();
 Hmi.aipAxes[1] := AzimuthControl;	Hmi.astAxisInfo[1] := stHmiAzimuthInfo;
 Hmi.aipAxes[2] := ElevationControl;	Hmi.astAxisInfo[2] := stHmiElevationInfo;
 Hmi.aipAxes[3] := DerotatorControl;	Hmi.astAxisInfo[3] := stHmiDerotatorInfo;
+// "Home" of the Axes page: a MoveAxisTo to the home position the telescope's Home() uses
+Hmi.astAxisInfo[1].bCanGoHome := TRUE;	Hmi.astAxisInfo[1].fHome := telescopeConfig.azimuthHome;
+Hmi.astAxisInfo[2].bCanGoHome := TRUE;	Hmi.astAxisInfo[2].fHome := telescopeConfig.elevationHome;
+Hmi.astAxisInfo[3].bCanGoHome := TRUE;	Hmi.astAxisInfo[3].fHome := telescopeConfig.derotatorHome;
 Hmi(
 	ipAltAz			:= TelescopeControl,		// alt-az mount (derived), the telescope status below is the same object
 	ipCabinet		:= CabinetControl,
