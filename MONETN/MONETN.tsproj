@@ -3308,9 +3308,9 @@ External Setpoint Generation:
 						<OtherSettings AllowMotionCmdToSlave="true"/>
 					</AxisPara>
 					<Encoder Name="Enc" EncType="8">
-						<EncPara ScaleFactorNumerator="0.2" ScaleFactorDenominator="1048576" MaxCount="#xffffffff" ReferenceSystem="1">
-							<SoftEndMinControl Enable="true" Range="-170"/>
-							<SoftEndMaxControl Enable="true" Range="300"/>
+						<EncPara ScaleFactorNumerator="0.2" ScaleFactorDenominator="1048576" Offset="405.466633605957" MaxCount="#xffffffff" ReferenceSystem="3">
+							<SoftEndMinControl Enable="true" Range="-259"/>
+							<SoftEndMaxControl Enable="true" Range="270"/>
 						</EncPara>
 						<Vars VarGrpType="1">
 							<Name>Inputs</Name>
