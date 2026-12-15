@@ -27,6 +27,7 @@ VAR
 	AzimuthControl		: FB_AzimuthControl(comm := fbComm);
 	TelescopeControl	: FB_MonetTelescopeControl(comm := fbComm);
 	PendantControl		: FB_MonetPendantControl(comm := fbComm);
+	LocalOperation		: FB_MonetLocalOperation;	// power-on or park from the HMI with the switch on Local, confirmed with the cabinet Start button
 	TelescopeAuxiliary	: FB_MonetnTelescopeAuxiliary(comm := fbComm);	// mirror temperatures M1/M2
 	MqttWatchdog		: FB_MonetMqttWatchdog(comm := fbComm);	// park + close roof after 30 s without broker (MONETcommon)
 	// MONETcommon#24 step 7 (D9): close the roof on TelescopeControl.bCloseRoofRequest (serious errors) in automatic mode.
@@ -103,7 +104,7 @@ VAR CONSTANT
 	stHmiDerotatorInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.derotator', eRole := BROTLib.E_HmiAxisRole.derotator, sUnit := 'deg',
 													fMin := -168.0, fMax := 298.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 1.0);
 	stHmiFocusInfo		: BROTLib.ST_HmiAxisInfo := (sName := 'axis.focus', eRole := BROTLib.E_HmiAxisRole.focus, sUnit := 'mm',
-													bCanJog := TRUE, bCanHome := FALSE, bCanEnable := FALSE, bCanMoveTo := TRUE);	// focus homing is bManualHome, not in I_Focus (O10)
+													bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE);	// Homing button: I_Focus.ManualHome (cam homing); the Home button (go to the park position) is set in the body
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[(* 
@@ -158,7 +159,8 @@ CabinetControl(
 	bEstop				:= SafetyHandling.estop,
 	bSafetyError		:= SafetyHandling.error,
 	bSafetyAckPending	:= SafetyHandling.RestartPending,
-	bPendantActive		:= PendantControl.bEnable	// the enable key of the pendant (conservative: key on = pendant holds authority)
+	bPendantActive		:= PendantControl.bEnable,	// the enable key of the pendant (conservative: key on = pendant holds authority)
+	bCoversOpen			:= CoverControl.Opened	// MONETcommon#302: the brake-clear key releases the brake only with the covers open
 );
 
 // telescope mode
@@ -177,8 +179,8 @@ IF eTelescopeMode = E_TelescopeMode.manual OR eTelescopeMode = E_TelescopeMode.o
 	IF CabinetControl.IsStopPushed() THEN
 		HydraulicsControl.Enable := FALSE;
 	END_IF
-	brakeClearing := CabinetControl.AreBreakesCleared();
-	HydraulicsControl.ManualBrake(brakeClearing);	// HalfBROT#31: one open request per rising edge of the switch, no re-open after the brake dropped
+	brakeClearing := CabinetControl.bBrakeClearing;	// MONETcommon#302: key on and covers open, or maintenance override
+	HydraulicsControl.ManualBrake(CabinetControl.bBrakeRelease);	// HalfBROT#31: one open request per turn of the key, no re-open after the brake dropped
 END_IF
 
 // clear errors: SafetyHandling.resetRequest (see call below) toggles Restart/ErrAck,
@@ -233,8 +235,23 @@ END_IF
 // telescope is ready when power available
 PowerMonitoring(phaseOK => ready);
 
-// only run TelescopeControl in automatic mode
-IF eTelescopeMode = E_TelescopeMode.automatic THEN
+// Power-on with the switch on Local (requested from the HMI, confirmed with the cabinet Start button): the telescope body runs
+// only for it. eTelescopeMode stays manual/off, so pendant, brake key and roof keep their Local behaviour.
+LocalOperation(
+	fbTelescope		:= TelescopeControl,
+	bLocal			:= CabinetControl.KeyLocal,
+	bPendantActive	:= PendantControl.bEnable,
+	bBrakeKey		:= CabinetControl.AreBrakesCleared(),
+	bEstop			:= SafetyHandling.estop,
+	bSafetyError	:= SafetyHandling.error,
+	bMainReady		:= ready,
+	bConfirmButton	:= CabinetControl.IsStartPushed(),
+	bCancelButton	:= CabinetControl.IsStopPushed(),
+	comm			:= fbComm
+);
+
+// only run TelescopeControl in automatic mode, and for a local power-on
+IF eTelescopeMode = E_TelescopeMode.automatic OR LocalOperation.bRunAutomatic THEN
 	TelescopeControl(
 		telescopeConfig := telescopeConfig,
 		sTelescopeName	:= 'MONET/N',				// log: "MONET/N startup finished"
@@ -268,17 +285,25 @@ TelescopeAuxiliary();
 Hmi.aipAxes[1] := AzimuthControl;	Hmi.astAxisInfo[1] := stHmiAzimuthInfo;
 Hmi.aipAxes[2] := ElevationControl;	Hmi.astAxisInfo[2] := stHmiElevationInfo;
 Hmi.aipAxes[3] := DerotatorControl;	Hmi.astAxisInfo[3] := stHmiDerotatorInfo;
+// "Home" of the Axes page: a MoveAxisTo to the home position the telescope's Home() uses
+Hmi.astAxisInfo[1].bCanGoHome := TRUE;	Hmi.astAxisInfo[1].fHome := telescopeConfig.azimuthHome;
+Hmi.astAxisInfo[2].bCanGoHome := TRUE;	Hmi.astAxisInfo[2].fHome := telescopeConfig.elevationHome;
+Hmi.astAxisInfo[3].bCanGoHome := TRUE;	Hmi.astAxisInfo[3].fHome := telescopeConfig.derotatorHome;
+// The focus slot takes its descriptor from stFocusInfo (not from astAxisInfo): "Home" goes to the park position, a MoveFocus
+// within FocusControl.MinPosition..MaxPosition (0.5..91.5, the park position 53.8 is inside)
+Hmi.stFocusInfo := stHmiFocusInfo;
+Hmi.stFocusInfo.bCanGoHome := TRUE;	Hmi.stFocusInfo.fHome := telescopeConfig.focusPark;
 Hmi(
 	ipAltAz			:= TelescopeControl,		// alt-az mount (derived), the telescope status below is the same object
 	ipCabinet		:= CabinetControl,
 	ipFocus			:= FocusControl,
-	stFocusInfo		:= stHmiFocusInfo,
 	ipCovers		:= CoverControl,
 	ipHydraulics	:= HydraulicsControl,	// one block, two kinds (I_Hydraulics and I_Brake)
 	ipBrake			:= HydraulicsControl,
 	ipRoof			:= RoofControl,
 	ipTelescopeStatus	:= TelescopeControl,	// Suspended replaces bTelescopeRunsInLocal where wired
 	ipSafety		:= SafetyHandling,
+	ipLocalOperation	:= LocalOperation,
 	sTelescopeName		:= 'MONET/N',	// shown in the BROTweb header (ST_HmiStatus.sTelescopeName)
 	bTelescopeRunsInLocal	:= FALSE		// Local suspends the telescope control (MONETcommon FB_MonetTelescopeControl.SuspendAutomatic)
 	// not wired: ipRaDec (alt-az), ipDome, ipFilter, ipNasmyth (MONET/N has none)
@@ -302,12 +327,14 @@ HydraulicsControl(
 );
 ElevationControl(
 	stIn			:= GVL_IO.stElevationIn,
+	bMonitorDriveState := FALSE,	// TRUE needs the InfoData State/AdsAddr links of the drive in XAE (nEcState, stEcAddr); not set up yet, so drive monitoring is off
 	fCalibPosition 	:= 25.8657627917962052,
 	fbCovers 		:= CoverControl, 
 	fbBrake 		:= HydraulicsControl
 );
 AzimuthControl(
 	stIn			:= GVL_IO.stAzimuthIn,
+	bMonitorDriveState := FALSE,
 	fCalibPosition	:=  211.355503610763347,
 	fMinPosition	:= -72.0,
 	fMaxPosition	:= 495.0,
@@ -315,6 +342,7 @@ AzimuthControl(
 );
 DerotatorControl(
 	stIn			:= GVL_IO.stDerotatorIn,
+	bMonitorDriveState := FALSE,
 	fMinPosition		:= -170.0,
 	fMaxPosition		:= 300.0
 );	//
@@ -326,7 +354,8 @@ FocusControl(
 	// limit switches at 0 and fHomingPosition; targets stay 0.5 mm inside (MONETcommon#122)
 	fMinPosition	:= 0.5,
 	fMaxPosition	:= 91.5,
-	fVelocity		:= 0.2
+	fVelocity		:= 0.2,
+	bHomeOutsideAutomatic := TRUE	// the HMI Homing button works with the key on Local (telescope mode manual or off)
 );
 RoofControl(
 	min_speed		:= 10000,
