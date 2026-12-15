@@ -27,6 +27,7 @@ VAR
 	AzimuthControl		: FB_AzimuthControl(comm := fbComm);
 	TelescopeControl	: FB_MonetTelescopeControl(comm := fbComm);
 	PendantControl		: FB_MonetPendantControl(comm := fbComm);
+	LocalPowerOn		: FB_MonetLocalPowerOn;	// power-on from the HMI with the switch on Local, confirmed with the cabinet Start button
 	TelescopeAuxiliary	: FB_MonetnTelescopeAuxiliary(comm := fbComm);	// mirror temperatures M1/M2
 	MqttWatchdog		: FB_MonetMqttWatchdog(comm := fbComm);	// park + close roof after 30 s without broker (MONETcommon)
 	// MONETcommon#24 step 7 (D9): close the roof on TelescopeControl.bCloseRoofRequest (serious errors) in automatic mode.
@@ -234,8 +235,23 @@ END_IF
 // telescope is ready when power available
 PowerMonitoring(phaseOK => ready);
 
-// only run TelescopeControl in automatic mode
-IF eTelescopeMode = E_TelescopeMode.automatic THEN
+// Power-on with the switch on Local (requested from the HMI, confirmed with the cabinet Start button): the telescope body runs
+// only for it. eTelescopeMode stays manual/off, so pendant, brake key and roof keep their Local behaviour.
+LocalPowerOn(
+	fbTelescope		:= TelescopeControl,
+	bLocal			:= CabinetControl.KeyLocal,
+	bPendantActive	:= PendantControl.bEnable,
+	bBrakeKey		:= CabinetControl.AreBrakesCleared(),
+	bEstop			:= SafetyHandling.estop,
+	bSafetyError	:= SafetyHandling.error,
+	bMainReady		:= ready,
+	bConfirmButton	:= CabinetControl.IsStartPushed(),
+	bCancelButton	:= CabinetControl.IsStopPushed(),
+	comm			:= fbComm
+);
+
+// only run TelescopeControl in automatic mode, and for a local power-on
+IF eTelescopeMode = E_TelescopeMode.automatic OR LocalPowerOn.bRunAutomatic THEN
 	TelescopeControl(
 		telescopeConfig := telescopeConfig,
 		sTelescopeName	:= 'MONET/N',				// log: "MONET/N startup finished"
@@ -284,6 +300,7 @@ Hmi(
 	ipRoof			:= RoofControl,
 	ipTelescopeStatus	:= TelescopeControl,	// Suspended replaces bTelescopeRunsInLocal where wired
 	ipSafety		:= SafetyHandling,
+	ipLocalPowerOn		:= LocalPowerOn,
 	sTelescopeName		:= 'MONET/N',	// shown in the BROTweb header (ST_HmiStatus.sTelescopeName)
 	bTelescopeRunsInLocal	:= FALSE		// Local suspends the telescope control (MONETcommon FB_MonetTelescopeControl.SuspendAutomatic)
 	// not wired: ipRaDec (alt-az), ipDome, ipFilter, ipNasmyth (MONET/N has none)
@@ -307,14 +324,14 @@ HydraulicsControl(
 );
 ElevationControl(
 	stIn			:= GVL_IO.stElevationIn,
-	bMonitorDriveState := TRUE,	// needs the InfoData State/AdsAddr links of the drive (nEcState, stEcAddr)
+	bMonitorDriveState := FALSE,	// TRUE needs the InfoData State/AdsAddr links of the drive in XAE (nEcState, stEcAddr); not set up yet, so drive monitoring is off
 	fCalibPosition 	:= 25.8657627917962052,
 	fbCovers 		:= CoverControl, 
 	fbBrake 		:= HydraulicsControl
 );
 AzimuthControl(
 	stIn			:= GVL_IO.stAzimuthIn,
-	bMonitorDriveState := TRUE,
+	bMonitorDriveState := FALSE,
 	fCalibPosition	:=  211.355503610763347,
 	fMinPosition	:= -72.0,
 	fMaxPosition	:= 495.0,
@@ -322,7 +339,7 @@ AzimuthControl(
 );
 DerotatorControl(
 	stIn			:= GVL_IO.stDerotatorIn,
-	bMonitorDriveState := TRUE,
+	bMonitorDriveState := FALSE,
 	fMinPosition		:= -170.0,
 	fMaxPosition		:= 300.0
 );	//
