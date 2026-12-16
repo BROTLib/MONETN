@@ -30,6 +30,7 @@ VAR
 	LocalOperation		: FB_MonetLocalOperation;	// power-on or park from the HMI with the switch on Local, confirmed with the cabinet Start button
 	TelescopeAuxiliary	: FB_MonetnTelescopeAuxiliary(comm := fbComm);	// mirror temperatures M1/M2
 	MqttWatchdog		: FB_MonetMqttWatchdog(comm := fbComm);	// park + close roof after 30 s without broker (MONETcommon)
+	fbPersistentWriter	: BROTLib.FB_PersistentWriter;	// the only one of this PLC runtime
 	// MONETcommon#24 step 7 (D9): close the roof on TelescopeControl.bCloseRoofRequest (serious errors) in automatic mode.
 	// TRUE = enabled; set FALSE via ADS for test runs. Not persistent: back to TRUE at every PLC start (the safe default).
 	bRoofCloseOnErrorEnable	: BOOL := TRUE;
@@ -72,10 +73,11 @@ VAR CONSTANT
 												 azimuthHome := 190, elevationHome := 40, derotatorHome := 0.0,
 												 name := 'MONET/N', diameter := 1.2, cabinet := 'Beckhoff', manufacturer := 'Halfmann, Haidenhain, Beckhoff',
 												 mountOptions := 'ALT-AZ', mount := 'ALT_AZ');
-	// MONET/N pointing model, moved here from its former local copy of FB_MonetTelescopeControl (same coefficients)
+	// MONET/N pointing model, moved here from its former local copy of FB_MonetTelescopeControl (same coefficients).
+	// These are the DEFAULTS: a set sent over MQTT (pm_apply) is stored and wins over them, also after an activation, until
+	// pm_reset. Telemetry POINTING.MODEL.SOURCE says which one is in use.
 	fbPointing			: FB_PointingModelForward(AOFF := 0.0, BNP := 0.41799581014823517, AN_A := -0.0005399238415356825, AE_A := 0.0010943700155200701, NPAE := 0.3540915955287274,
                                                   EOFF := 0.0, AN_E := -0.0015387935505830619, AE_E := 0.0028384915610841777, TF := 0.07539398326327973);
-	fbPointingInverse	: FB_PointingModelInversion(fbPointing := fbPointing);
 	// MONETcommon#272 (0.24.0): an axis error under motion stops the healthy axes with their drives (MC_Stop) at these dynamics,
 	// while the shared brake clamps for a faulty Az/El. 0.0 = the NC parameters of the axis (Az 3 deg/s^2, jerk 1; El 3, jerk 2;
 	// Der 3.7, jerk 1.65), too soft against the brake. Within the NC maximum deceleration (Az/El 10, Der 20). To be confirmed with
@@ -250,6 +252,11 @@ LocalOperation(
 	comm			:= fbComm
 );
 
+// Assigned every scan and outside the call below: with the key on Local at the PLC start only SuspendAutomatic() runs, and
+// the stored pointing set is restored (and reported) there too.
+TelescopeControl.ipPointing			:= fbPointing;
+TelescopeControl.ipPersistentWriter	:= fbPersistentWriter;
+
 // only run TelescopeControl in automatic mode, and for a local power-on
 IF eTelescopeMode = E_TelescopeMode.automatic OR LocalOperation.bRunAutomatic THEN
 	TelescopeControl(
@@ -262,8 +269,6 @@ IF eTelescopeMode = E_TelescopeMode.automatic OR LocalOperation.bRunAutomatic TH
 		fbElevation 	:= ElevationControl,
 		fbAzimuth 		:= AzimuthControl,
 		fbDerotator 	:= DerotatorControl,
-		fbPointing      := fbPointing,
-		fbPointingInverse := fbPointingInverse,
 		bEstopTriggered := SafetyHandling.estop,	// M5: was never wired, see MONETcommon#11
 		bSafetyError	:= SafetyHandling.error,		// MONETcommon#155: closes the brake opened in the Wake&Shake window; FALSE = not enforced
 		bMainReady		:= ready,				// M5: was computed and published but never wired, see MONETcommon#11
@@ -356,6 +361,7 @@ FocusControl(
 	fMinPosition	:= 0.5,
 	fMaxPosition	:= 91.5,
 	fVelocity		:= 0.2,
+	ipPersistentWriter := fbPersistentWriter,	// stores the position when the motor stops
 	bHomeOutsideAutomatic := TRUE	// the HMI Homing button works with the key on Local (telescope mode manual or off)
 );
 RoofControl(
@@ -403,6 +409,9 @@ bVisuMoveAzimuth := AzimuthControl.MoveAxis;
 bVisuMoveElevation := ElevationControl.MoveAxis;
 bVisuMoveDerotator := DerotatorControl.MoveAxis;
 
+// writes the persistent data (pointing set, focus position) when one of them asks for it
+fbPersistentWriter(fbComm := fbComm);
+
 // and fbComm
 fbComm(
 	sHostName		:= '169.254.146.10',
@@ -415,7 +424,8 @@ fbComm(
 	AltAzTelescope  := TelescopeControl,
 	Cabinet			:= CabinetControl,	// X9: with the switch on Local the MQTT motion and reset verbs are refused (BROTLib F_MqttVerbIsMotion)
 	Focus			:= FocusControl,
-	Roof			:= RoofControl
+	Roof			:= RoofControl,
+	PointingSetup	:= TelescopeControl	// pm_* fields: a new pointing model set
 );
 
 // set control lights
