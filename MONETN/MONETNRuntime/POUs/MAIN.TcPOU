@@ -68,8 +68,8 @@ VAR CONSTANT
 	nOilLevelMinValid	: INT := 450;
 	nOilLevelMaxValid	: INT := 12000;
 	telescopeConfig		: ST_TelescopeConfig := (longitude := -104.0217, latitude := 30.6714, altitude := 2000.0, 
-												 azimuthPark := 190, elevationPark := 60, derotatorPark := -116.42, focusPark := 53.8, 
-												 azimuthHome := 190, elevationHome := 40, derotatorHome := -116.42,
+												 azimuthPark := 190, elevationPark := 60, derotatorPark := 0.0, focusPark := 53.8, 
+												 azimuthHome := 190, elevationHome := 40, derotatorHome := 0.0,
 												 name := 'MONET/N', diameter := 1.2, cabinet := 'Beckhoff', manufacturer := 'Halfmann, Haidenhain, Beckhoff',
 												 mountOptions := 'ALT-AZ', mount := 'ALT_AZ');
 	// MONET/N pointing model, moved here from its former local copy of FB_MonetTelescopeControl (same coefficients)
@@ -94,7 +94,7 @@ VAR CONSTANT
 	// X10 axis descriptors of the HMI gateway (contract section 5.2/6). fMin/fMax are the ONLY limit of HMI jog and MoveAxisTo (no horizon or
 	// pole check in the gateway). PROPOSED values, to be reviewed by the project owner in the PR and verified on site before the HMI is
 	// released for maintenance: a target just outside each limit is rejected, a jog stops at each limit. They lie inside the PLC target limits
-	// of the axis blocks (azimuth -72..495, elevation 0..90, derotator -170..300, see the calls below). fMaintVelocity = slow velocity of an
+	// of the axis blocks (azimuth -72..495, elevation 0..90, derotator -250..265, see the calls below). fMaintVelocity = slow velocity of an
 	// HMI MoveAxisTo (deg/s), proposed; 0 would use the axis's current velocity. bCanEnable stays FALSE (contract O10: axis enable in manual
 	// mode depends on the brake key, undecided). The focus has no descriptor limits: they come from FocusControl.MinPosition/MaxPosition.
 	stHmiAzimuthInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.azimuth', eRole := BROTLib.E_HmiAxisRole.azimuth, sUnit := 'deg',
@@ -102,7 +102,7 @@ VAR CONSTANT
 	stHmiElevationInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.altitude', eRole := BROTLib.E_HmiAxisRole.altitude, sUnit := 'deg',
 													fMin := 2.0, fMax := 88.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 0.5);
 	stHmiDerotatorInfo	: BROTLib.ST_HmiAxisInfo := (sName := 'axis.derotator', eRole := BROTLib.E_HmiAxisRole.derotator, sUnit := 'deg',
-													fMin := -168.0, fMax := 298.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 1.0);
+													fMin := -250.0, fMax := 265.0, bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE, fMaintVelocity := 1.0);
 	stHmiFocusInfo		: BROTLib.ST_HmiAxisInfo := (sName := 'axis.focus', eRole := BROTLib.E_HmiAxisRole.focus, sUnit := 'mm',
 													bCanJog := TRUE, bCanHome := TRUE, bCanEnable := FALSE, bCanMoveTo := TRUE);	// Homing button: I_Focus.ManualHome (cam homing); the Home button (go to the park position) is set in the body
 END_VAR]]></Declaration>
@@ -323,18 +323,19 @@ HydraulicsControl(
 	fMaxPanPercent	:= 70.0,	// suction starts at raw ~6850 (was 50.0 with 3000..10200, raw ~6600)
 	nMinValidPanLevel	:= nOilLevelMinValid,	// outside this raw range the level is not published and does not start/stop the suction (HalfBROT 0.5.6)
 	nMaxValidPanLevel	:= nOilLevelMaxValid,
-	bBrakeClearing	:= brakeClearing
+	bBrakeClearing	:= brakeClearing,
+	bAttended		:= CabinetControl.KeyLocal	// HalfBROT: no shut-off after 300 s with the brake closed while the key is on Local
 );
 ElevationControl(
 	stIn			:= GVL_IO.stElevationIn,
-	bMonitorDriveState := FALSE,	// TRUE needs the InfoData State/AdsAddr links of the drive in XAE (nEcState, stEcAddr); not set up yet, so drive monitoring is off
+	bMonitorDriveState := TRUE,	// the InfoData State/AdsAddr links of the drive (nEcState, stEcAddr) are in XAE, all three drives read OP (2026-12-15)
 	fCalibPosition 	:= 25.8657627917962052,
 	fbCovers 		:= CoverControl, 
 	fbBrake 		:= HydraulicsControl
 );
 AzimuthControl(
 	stIn			:= GVL_IO.stAzimuthIn,
-	bMonitorDriveState := FALSE,
+	bMonitorDriveState := TRUE,
 	fCalibPosition	:=  211.355503610763347,
 	fMinPosition	:= -72.0,
 	fMaxPosition	:= 495.0,
@@ -342,9 +343,9 @@ AzimuthControl(
 );
 DerotatorControl(
 	stIn			:= GVL_IO.stDerotatorIn,
-	bMonitorDriveState := FALSE,
-	fMinPosition		:= -170.0,
-	fMaxPosition		:= 300.0
+	bMonitorDriveState := TRUE,
+	fMinPosition		:= -250.0,	// new cable wrap 2026-12-15; the NC soft ends (-259/270) are outside
+	fMaxPosition		:= 265.0
 );	//
 FocusControl(
 	stIn			:= GVL_IO.stFocusIn,
