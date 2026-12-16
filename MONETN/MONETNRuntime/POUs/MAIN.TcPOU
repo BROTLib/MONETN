@@ -63,6 +63,11 @@ VAR
 	bVisuMoveAzimuth		: BOOL;		// AzimuthControl.MoveAxis
 	bVisuMoveElevation		: BOOL;		// ElevationControl.MoveAxis
 	bVisuMoveDerotator		: BOOL;		// DerotatorControl.MoveAxis
+	// MONET/N pointing model, moved here from its former local copy of FB_MonetTelescopeControl (same coefficients).
+	// These are the DEFAULTS: a set sent over MQTT (pm_apply) is stored and wins over them, also after an activation, until
+	// pm_reset. Telemetry POINTING.MODEL.SOURCE says which one is in use.
+	fbPointing			: FB_PointingModelForward(AOFF := 0.0, BNP := 0.41799581014823517, AN_A := -0.0005399238415356825, AE_A := 0.0010943700155200701, NPAE := 0.3540915955287274,
+                                                  EOFF := 0.0, AN_E := -0.0015387935505830619, AE_E := 0.0028384915610841777, TF := 0.07539398326327973);
 END_VAR
 VAR CONSTANT
 	// MONETS#32: raw counts of the oil level sensor (same Reventec LS as MONET/S): below the limit is a cut wire, lost supply or the sensor error output (about 330); above is over-range. Measured on MONET/N 2026-10-27: the oversized pan is never drained completely (bottom 1100..1300, 821 at a pump start), the pan-full float switch trips at raw ~9520..9550; the limits lie between those and the sensor extremes, as on MONET/S (MONETS#58)
@@ -73,11 +78,6 @@ VAR CONSTANT
 												 azimuthHome := 190, elevationHome := 40, derotatorHome := 0.0,
 												 name := 'MONET/N', diameter := 1.2, cabinet := 'Beckhoff', manufacturer := 'Halfmann, Haidenhain, Beckhoff',
 												 mountOptions := 'ALT-AZ', mount := 'ALT_AZ');
-	// MONET/N pointing model, moved here from its former local copy of FB_MonetTelescopeControl (same coefficients).
-	// These are the DEFAULTS: a set sent over MQTT (pm_apply) is stored and wins over them, also after an activation, until
-	// pm_reset. Telemetry POINTING.MODEL.SOURCE says which one is in use.
-	fbPointing			: FB_PointingModelForward(AOFF := 0.0, BNP := 0.41799581014823517, AN_A := -0.0005399238415356825, AE_A := 0.0010943700155200701, NPAE := 0.3540915955287274,
-                                                  EOFF := 0.0, AN_E := -0.0015387935505830619, AE_E := 0.0028384915610841777, TF := 0.07539398326327973);
 	// MONETcommon#272 (0.24.0): an axis error under motion stops the healthy axes with their drives (MC_Stop) at these dynamics,
 	// while the shared brake clamps for a faulty Az/El. 0.0 = the NC parameters of the axis (Az 3 deg/s^2, jerk 1; El 3, jerk 2;
 	// Der 3.7, jerk 1.65), too soft against the brake. Within the NC maximum deceleration (Az/El 10, Der 20). To be confirmed with
