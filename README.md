@@ -131,7 +131,7 @@ MAIN
 `MAIN` wires the telescope configuration (`ST_TelescopeConfig`:
 `name := 'MONET/N'`, `diameter := 1.2`, `mount := 'ALT_AZ'`, manufacturer
 `'Halfmann, Haidenhain, Beckhoff'`, park positions `azimuthPark := 190`,
-`elevationPark := 60`, `derotatorPark := -116.42`, `focusPark := 53.8`), starts
+`elevationPark := 60`, `derotatorPark := -116.42`, `focusPark := 38.241`), starts
 the subsystem controllers and derives the telescope mode from the cabinet key
 switch:
 
