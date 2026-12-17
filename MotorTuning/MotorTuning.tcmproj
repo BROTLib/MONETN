@@ -7,7 +7,16 @@
     <RootNamespace>MotorTuning</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="BrakeHold.svdx">
+      <SubType>Content</SubType>
+    </Content>
     <Content Include="BrakeHold.tcscopex">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="BrakeHold_1.svdx">
+      <SubType>Content</SubType>
+    </Content>
+    <Content Include="BrakeHold_2.svdx">
       <SubType>Content</SubType>
     </Content>
     <Content Include="ElevationFriction.tcscopex">
