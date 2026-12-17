@@ -162,8 +162,10 @@ Not wired: dome, filter, Nasmyth (MONET/N has none) and the RA/Dec telescope inp
   telescope lifecycle on top of BROTLib's `FB_AltAzTelescopeControl` (see
   [States and commands](#states-and-commands)); it computes JD/LST
   (`DateTime2JD`, `CT2LST`), applies the pointing model
-  (`FB_PointingModelForward` / `FB_PointingModelInversion`; MONET/N's fitted
-  constants are set in `MAIN` and passed in as `fbPointing`/`fbPointingInverse`), the derotator position (`F_DerotatorPosition2`) and per-axis
+  (`FB_PointingModelForward`; MONET/N's fitted constants are set in `MAIN`
+  and assigned as `ipPointing`; a set sent over MQTT with `pm_apply` is stored
+  and **wins over `MAIN`, also after an activation, until `pm_reset`**, see the
+  MONETcommon README), the derotator position (`F_DerotatorPosition2`) and per-axis
   tracking velocities, and handles the 360° azimuth/derotator wrap, horizon
   guard and command timeouts.
 - The axes are controlled by the HalfBROT blocks `FB_AzimuthControl`,
