@@ -113,7 +113,11 @@
       <Namespace>MONETRoof</Namespace>
     </PlaceholderReference>
     <PlaceholderReference Include="MONETcommon">
+<<<<<<< HEAD
       <DefaultResolution>MONETcommon, 0.35.0 (IAG)</DefaultResolution>
+=======
+      <DefaultResolution>MONETcommon, 0.36.0 (IAG)</DefaultResolution>
+>>>>>>> origin/develop
       <Namespace>MONETcommon</Namespace>
     </PlaceholderReference>
     <PlaceholderReference Include="System_VisuElemEventTable">

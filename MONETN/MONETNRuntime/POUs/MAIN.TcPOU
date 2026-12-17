@@ -19,6 +19,7 @@ VAR
 	CabinetControl		: FB_MonetCabinetControl(comm := fbComm);
 	PowerMonitoring		: FB_MonetPowerMonitoring(comm := fbComm);
 	RoofControl			: FB_RoofControl(comm := fbComm);
+	RoofGuard			: FB_MonetRoofGuard(comm := fbComm);	// the roof for MQTT: dome_open is refused with the reason while the roof is held closed
 	CoverControl		: HalfBROT.FB_CoverControl(comm := fbComm);	// mirror covers (HalfBROT; was MONETcommon FB_MonetCoverControl)
 	HydraulicsControl	: FB_HydraulicsControl(comm := fbComm);
 	FocusControl		: FB_FocusControl(comm := fbComm);
@@ -39,6 +40,7 @@ VAR
 	// MONETcommon#24 step 7 (D9): close the roof on TelescopeControl.bCloseRoofRequest (serious errors) in automatic mode.
 	// TRUE = enabled; set FALSE via ADS for test runs. Not persistent: back to TRUE at every PLC start (the safe default).
 	bRoofCloseOnErrorEnable	: BOOL := TRUE;
+	bRoofHeldClosed			: BOOL;	// the roof is held closed by the close request: RoofControl.Close() every scan, MQTT dome_open refused
 	Diagnostics			: FB_MonetDiagnostics(comm := fbComm);	// diagnostics/base/* telemetry, on change + 30 s heartbeat (MONETcommon)
 	Hmi					: BROTLib.FB_HmiGateway;	// X10: HMI gateway (contract specs/design/ui-tiers-and-hmi-gateway.md in BROTLib), fixed path MAIN.Hmi, see the call below
 
@@ -419,9 +421,12 @@ UpsWatchdog(
 // the roofs while SafetyHandling.estop is TRUE (drives_enabled, MONETN#85), so no stall error latches; the request
 // stays latched and the close takes effect as soon as the E-stop state is gone.
 // Power failure here means NOT ready (the bMainReady of the TelescopeControl call).
-IF bRoofCloseOnErrorEnable AND eTelescopeMode = E_TelescopeMode.automatic AND TelescopeControl.bCloseRoofRequest THEN
+bRoofHeldClosed := bRoofCloseOnErrorEnable AND eTelescopeMode = E_TelescopeMode.automatic AND TelescopeControl.bCloseRoofRequest;
+IF bRoofHeldClosed THEN
 	RoofControl.Close();
 END_IF
+// A dome_open over MQTT would be undone by this Close() in the next scan with nothing said: refuse it with the cause (MONETcommon 0.36).
+RoofGuard(iRoof := RoofControl, bCloseRequested := bRoofHeldClosed, sCause := TelescopeControl.sCloseRoofCause);
 
 // Visu switches follow the blocks (HalfBROT#31), last in the scan: the next scan applies only what the operator changed.
 bVisuHydraulicsEnable := HydraulicsControl.Enable;
@@ -445,7 +450,7 @@ fbComm(
 	AltAzTelescope  := TelescopeControl,
 	Cabinet			:= CabinetControl,	// X9: with the switch on Local the MQTT motion and reset verbs are refused (BROTLib F_MqttVerbIsMotion)
 	Focus			:= FocusControl,
-	Roof			:= RoofControl,
+	Roof			:= RoofGuard,
 	PointingSetup	:= TelescopeControl	// pm_* fields: a new pointing model set
 );
 
