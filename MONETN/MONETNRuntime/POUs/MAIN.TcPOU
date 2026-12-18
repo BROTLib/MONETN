@@ -41,6 +41,12 @@ VAR
 	// TRUE = enabled; set FALSE via ADS for test runs. Not persistent: back to TRUE at every PLC start (the safe default).
 	bRoofCloseOnErrorEnable	: BOOL := TRUE;
 	bRoofHeldClosed			: BOOL;	// the roof is held closed by the close request: RoofControl.Close() every scan, MQTT dome_open refused
+	// MONETcommon#320: the UPS handling (FB_MonetUpsWatchdog): the roof may only be opened and the telescope only be powered on with a
+	// valid UPS reading and a battery that is full again after an outage or the PLC start; no valid reading for 60 s closes the roof.
+	// bUpsHandlingEnable FALSE (set via ADS, XAE online) switches all of it off, e.g. with the relay or the TF6310 licence gone.
+	// Not persistent: TRUE again at every PLC start and activation, and the watchdog logs a WARN every hour while it is off.
+	bUpsHandlingEnable		: BOOL := TRUE;
+	fUpsFullPercent			: LREAL := 100.0;	// "full" for the open gate, %; back to 100.0 at every start (change via ADS if the UPS stalls below 100)
 	Diagnostics			: FB_MonetDiagnostics(comm := fbComm);	// diagnostics/base/* telemetry, on change + 30 s heartbeat (MONETcommon)
 	Hmi					: BROTLib.FB_HmiGateway;	// X10: HMI gateway (contract specs/design/ui-tiers-and-hmi-gateway.md in BROTLib), fixed path MAIN.Hmi, see the call below
 
@@ -279,7 +285,13 @@ IF eTelescopeMode = E_TelescopeMode.automatic OR LocalOperation.bRunAutomatic TH
 		bEstopTriggered := SafetyHandling.estop,	// M5: was never wired, see MONETcommon#11
 		bSafetyError	:= SafetyHandling.error,		// MONETcommon#155: closes the brake opened in the Wake&Shake window; FALSE = not enforced
 		bMainReady		:= ready,				// M5: was computed and published but never wired, see MONETcommon#11
-		stMotion		:= stMotion					// MONETcommon#272: the fast-stop dynamics, see the declaration
+		stMotion		:= stMotion,					// MONETcommon#272: the fast-stop dynamics, see the declaration
+		// MONETcommon#321: the close request clears by itself 60 s after its cause is gone once the roof reports closed
+		bRoofClosed		:= RoofControl.State = BROTLib.E_RoofState.closed,
+		// MONETcommon#320: no power-on (power=1, HMI, Visu, local power-on) while the UPS handling refuses it. The values of the
+		// last scan, UpsWatchdog is called after the telescope.
+		bPowerOnBlocked	:= UpsWatchdog.bOpenBlocked,
+		sPowerOnBlockedReason	:= UpsWatchdog.sOpenBlockedReason
 	);
 ELSE
     // Invalidate startup readiness and publish its heartbeat without running automatic motion in manual mode.
@@ -312,7 +324,7 @@ Hmi(
 	ipCovers		:= CoverControl,
 	ipHydraulics	:= HydraulicsControl,	// one block, two kinds (I_Hydraulics and I_Brake)
 	ipBrake			:= HydraulicsControl,
-	ipRoof			:= RoofControl,
+	ipRoof			:= RoofGuard,			// MONETcommon#320: the HMI roof commands go through the guard too (an open is refused with the reason)
 	ipTelescopeStatus	:= TelescopeControl,	// Suspended replaces bTelescopeRunsInLocal where wired
 	ipSafety		:= SafetyHandling,
 	ipLocalOperation	:= LocalOperation,
@@ -398,6 +410,9 @@ PendantControl(
 MqttWatchdog(bConnected := fbComm.bConnected, iTelescope := TelescopeControl, iRoof := RoofControl);
 
 // UPS on battery for 60 s, or with less than 15 min left: park and close the roof until the mains are back.
+// MONETcommon#320: roof open and power-on are refused until a valid reading shows a full battery (UpsWatchdog.bOpenBlocked, below to the
+// guard and the telescope); no valid reading for 60 s (30 s of the monitor plus 30 s) closes the roof and parks the telescope in
+// automatic mode. Nothing reopens the roof or powers the telescope on by itself.
 // With the key on Local the telescope is left to the person there; the roof is in its own manual/automatic mode.
 IF eTelescopeMode = E_TelescopeMode.automatic THEN
 	iUpsTelescope := TelescopeControl;
@@ -410,12 +425,16 @@ UpsWatchdog(
 	bOnBattery	:= UpsMonitor.bOnBattery,
 	nRuntimeMin	:= UpsMonitor.nRuntimeMin,
 	iTelescope	:= iUpsTelescope,
-	iRoof		:= RoofControl
+	iRoof		:= RoofControl,
+	bEnable		:= bUpsHandlingEnable,
+	fCapacity	:= UpsMonitor.fCapacity,
+	fFullPercent	:= fUpsFullPercent
 );
 
 // Roof close on serious telescope errors (MONETcommon#24 step 7, D9): axis error, hydraulics error, E-stop, safety error,
 // power failure. TelescopeControl.bCloseRoofRequest is latched in MONETcommon and cleared by a telescope reset once no cause
-// is active. Only in automatic mode (cabinet selector), the same condition as the TelescopeControl call above, and only
+// is active, or by itself 60 s after the cause is gone once the roof reports closed (MONETcommon#321; an axis error still needs
+// the telescope reset). Only in automatic mode (cabinet selector), the same condition as the TelescopeControl call above, and only
 // while bRoofCloseOnErrorEnable. Called every scan while requested, like the watchdog: Close() only sets the roof target
 // speed (nothing when already closed), so repeating it is harmless, and it re-issues the close after a roof reset.
 // E-stop: the E-stop circuit also cuts the roof drives, so the close cannot act during the E-stop. RoofControl holds
@@ -426,8 +445,15 @@ bRoofHeldClosed := bRoofCloseOnErrorEnable AND eTelescopeMode = E_TelescopeMode.
 IF bRoofHeldClosed THEN
 	RoofControl.Close();
 END_IF
-// A dome_open over MQTT would be undone by this Close() in the next scan with nothing said: refuse it with the cause (MONETcommon 0.36).
-RoofGuard(iRoof := RoofControl, bCloseRequested := bRoofHeldClosed, sCause := TelescopeControl.sCloseRoofCause);
+// A dome_open over MQTT or the HMI would be undone by this Close() in the next scan with nothing said: refuse it with the cause (MONETcommon 0.36).
+// MONETcommon#320: also refused while the UPS handling blocks it, and while the MQTT watchdog holds the roof closed.
+RoofGuard(
+	iRoof				:= RoofControl,
+	bCloseRequested		:= bRoofHeldClosed,
+	sCause				:= TelescopeControl.sCloseRoofCause,
+	bOpenBlocked		:= UpsWatchdog.bOpenBlocked,
+	sOpenBlockedReason	:= UpsWatchdog.sOpenBlockedReason,
+	bMqttLost			:= MqttWatchdog.bTriggered);
 
 // Visu switches follow the blocks (HalfBROT#31), last in the scan: the next scan applies only what the operator changed.
 bVisuHydraulicsEnable := HydraulicsControl.Enable;
