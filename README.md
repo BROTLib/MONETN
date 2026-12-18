@@ -292,8 +292,9 @@ states, EL1904/EL2904 diagnostics). Text resources live in
 - **DriveManager** (`DriveManager.tcdmproj`): the three `.tcdmdrv` exports
   bound to Device 5.
 - **MAIN constants**: `telescopeConfig` (see above), roof parameters,
-  calibration positions (elevation `fCalibPosition := 25.87`, azimuth
-  `211.36`), axis ranges (azimuth ≈ −72…495°, derotator −170…300°), focus
+  calibration positions (elevation `fCalibPosition := 29.44`, azimuth
+  `213.74`; since 2026-12-18 they hold the pointing zero point, so the model's
+  `AOFF`/`EOFF` are 0), axis ranges (azimuth ≈ −72…495°, derotator −170…300°), focus
   homing position 92.02, pointing-model coefficients.
 - Note: the GVL files are **missing from this checkout** (empty `GVLs/`
   folder); the current project maps I/O symbolically via `AT%I*`/`AT%Q*` and
