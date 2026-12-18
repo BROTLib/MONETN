@@ -83,7 +83,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>8ce48779-1e07-4a31-8f49-ca3e3ce2ecf9</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616544</IndexOffset>
+          <IndexOffset>617928</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bEnable</Name>
           <Oversample>0</Oversample>
@@ -177,8 +177,8 @@
           <FileHandle>2</FileHandle>
           <ForceOversampling>false</ForceOversampling>
           <Guid>de5bce4c-8ba5-47b8-ab59-c81c75665e09</Guid>
-          <IndexGroup>61488</IndexGroup>
-          <IndexOffset>633610</IndexOffset>
+          <IndexGroup>16448</IndexGroup>
+          <IndexOffset>635042</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>ObFocusUnlock</Name>
           <Oversample>0</Oversample>
@@ -273,7 +273,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>6baca60e-c740-44a0-8f02-7f67bd00d4ad</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633395</IndexOffset>
+          <IndexOffset>634800</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bFocusUnlocked</Name>
           <Oversample>0</Oversample>
@@ -368,7 +368,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>7f7bc841-18cb-4a80-8472-2e232cc1042c</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633668</IndexOffset>
+          <IndexOffset>635100</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbDriveEnable.bEnableOn</Name>
           <Oversample>0</Oversample>
@@ -463,7 +463,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>e4ebdce9-5545-456d-bbf9-9bff22fb5089</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633669</IndexOffset>
+          <IndexOffset>635101</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbDriveEnable.bEnableOff</Name>
           <Oversample>0</Oversample>
@@ -558,7 +558,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>21395d5e-3c03-4133-a89d-13acda052484</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633670</IndexOffset>
+          <IndexOffset>635102</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbDriveEnable.bLockPending</Name>
           <Oversample>0</Oversample>
@@ -653,7 +653,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>4c6c054b-2fcb-4ef2-a235-1b120283e451</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633712</IndexOffset>
+          <IndexOffset>635144</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bManualUnlock</Name>
           <Oversample>0</Oversample>
@@ -748,7 +748,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>8f333a90-5871-4a21-9e26-87d421fa2942</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633450</IndexOffset>
+          <IndexOffset>634858</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbFollower.bStartMove</Name>
           <Oversample>0</Oversample>
@@ -843,7 +843,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>42fc98d6-8c2a-4e9b-a014-5c64d8fa6d4d</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633451</IndexOffset>
+          <IndexOffset>634859</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbFollower.bMoving</Name>
           <Oversample>0</Oversample>
@@ -938,7 +938,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>ce145d4c-c592-458a-8ce6-512fa18aef3b</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633452</IndexOffset>
+          <IndexOffset>634860</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbFollower.bNeedEnable</Name>
           <Oversample>0</Oversample>
@@ -1033,7 +1033,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>9b728c1f-1dd6-4173-b964-94a98604bbfd</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616682</IndexOffset>
+          <IndexOffset>618066</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Ready</Name>
           <Oversample>0</Oversample>
@@ -1128,7 +1128,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>7d178913-d477-41a1-a5e8-94327d6f4f11</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616678</IndexOffset>
+          <IndexOffset>618062</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.MovePending</Name>
           <Oversample>0</Oversample>
@@ -1223,7 +1223,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>dadeab84-3ab9-4ede-a330-6248fb7da483</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616684</IndexOffset>
+          <IndexOffset>618068</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Busy</Name>
           <Oversample>0</Oversample>
@@ -1318,7 +1318,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>b7620e33-8e3e-491a-8dc4-12b348db9442</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616687</IndexOffset>
+          <IndexOffset>618071</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.StandStill</Name>
           <Oversample>0</Oversample>
@@ -1413,7 +1413,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>1e6128fb-60b8-476e-8306-2fd09243de3a</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616686</IndexOffset>
+          <IndexOffset>618070</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Stopping</Name>
           <Oversample>0</Oversample>
@@ -1508,7 +1508,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>60a9be1a-644c-4691-8393-50abe30dd21d</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616679</IndexOffset>
+          <IndexOffset>618063</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.HomePending</Name>
           <Oversample>0</Oversample>
@@ -1604,7 +1604,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>1c0f610e-f8bc-4d99-9906-38821e4d6a31</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616681</IndexOffset>
+          <IndexOffset>618065</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.HomeActive</Name>
           <Oversample>0</Oversample>
@@ -1699,7 +1699,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>bd469668-a5f3-4335-bf25-add8bd3b29d5</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616547</IndexOffset>
+          <IndexOffset>617931</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bHomeAxis</Name>
           <Oversample>0</Oversample>
@@ -1772,9 +1772,8 @@
           <ArrayLength>0</ArrayLength>
           <BaseSampleTime>100000</BaseSampleTime>
           <ChannelStyleInformation />
-          <Comment> Set TRUE (online in XAE, by ADS or from a program, or by the Visu Start button) to home the focus on its cam, calibrated
- or not, e.g. when the stored position is in doubt. Cleared by the block; a request that is not accepted is logged. Not for the MAIN call, which
- would overwrite every online write.</Comment>
+          <Comment> Request to home the focus on its cam, calibrated or not, e.g. when the stored position is in doubt: call ManualHome()
+ (or set it TRUE online in XAE). Cleared by the block; a request that is not accepted is logged and eManualHome says why (#31).</Comment>
           <CompressionMode>Uncompressed</CompressionMode>
           <ContextMask>0</ContextMask>
           <DataAccess>
@@ -1796,7 +1795,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>eb471b85-ac05-46a3-8194-49d9169b1758</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633394</IndexOffset>
+          <IndexOffset>635145</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bManualHome</Name>
           <Oversample>0</Oversample>
@@ -1891,7 +1890,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>69878e7e-3130-449b-a83e-66f7e5599a41</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633541</IndexOffset>
+          <IndexOffset>634949</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbManualHome.bRunning</Name>
           <Oversample>0</Oversample>
@@ -1986,7 +1985,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>a51ca0b1-742f-4a1e-afd3-1438bec1938d</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633543</IndexOffset>
+          <IndexOffset>634951</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbManualHome.bAborted</Name>
           <Oversample>0</Oversample>
@@ -2081,7 +2080,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>44d96ef8-894a-439b-ba04-90e1c8682909</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633544</IndexOffset>
+          <IndexOffset>634952</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbManualHome.bBlockAutoHome</Name>
           <Oversample>0</Oversample>
@@ -2176,7 +2175,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>f3b4e18f-152c-4148-ba77-75d769531339</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616584</IndexOffset>
+          <IndexOffset>617968</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bCalibrated</Name>
           <Oversample>0</Oversample>
@@ -2271,7 +2270,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>986ed2d0-d475-4de8-be9b-4711bd80e61d</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616585</IndexOffset>
+          <IndexOffset>617969</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bError</Name>
           <Oversample>0</Oversample>
@@ -2366,7 +2365,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>ae09adda-e663-4983-a0b4-edb4d080f93a</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616692</IndexOffset>
+          <IndexOffset>618076</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Error</Name>
           <Oversample>0</Oversample>
@@ -2461,7 +2460,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>83286edd-667a-4967-ade1-4069428899cb</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616696</IndexOffset>
+          <IndexOffset>618080</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.ErrorID</Name>
           <Oversample>0</Oversample>
@@ -2556,7 +2555,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>7e7be6b6-328c-4137-b682-5294e7da1d55</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>417782</IndexOffset>
+          <IndexOffset>428680</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>eTelescopeMode</Name>
           <Oversample>0</Oversample>
@@ -2651,7 +2650,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>fee761e3-bf67-4a9d-be13-6ce1a9b6adff</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616552</IndexOffset>
+          <IndexOffset>617936</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fPosition</Name>
           <Oversample>0</Oversample>
@@ -2746,7 +2745,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>f5260a47-daca-44da-b116-b34712dc7937</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616576</IndexOffset>
+          <IndexOffset>617960</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fActualPosition</Name>
           <Oversample>0</Oversample>
@@ -2841,7 +2840,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>3499a2d5-70cd-4d55-a849-604ba85ea8e8</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623608</IndexOffset>
+          <IndexOffset>624992</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Home.Execute</Name>
           <Oversample>0</Oversample>
@@ -2936,7 +2935,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>7b084d6f-a711-4b2d-9a03-108d4dc4f5d8</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623674</IndexOffset>
+          <IndexOffset>625058</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Home.Busy</Name>
           <Oversample>0</Oversample>
@@ -3031,7 +3030,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>4dc1ff46-dbb0-45c5-8c9e-b098c89fd6b3</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623673</IndexOffset>
+          <IndexOffset>625057</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Home.Done</Name>
           <Oversample>0</Oversample>
@@ -3126,7 +3125,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>95134b7a-a42b-41d9-91ee-3b95b798a56b</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623676</IndexOffset>
+          <IndexOffset>625060</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Home.CommandAborted</Name>
           <Oversample>0</Oversample>
@@ -3221,7 +3220,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>20a96fbd-c535-4f01-b68a-10cc16c0b067</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623677</IndexOffset>
+          <IndexOffset>625061</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Home.Error</Name>
           <Oversample>0</Oversample>
@@ -3316,7 +3315,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>5c57ae36-2106-493e-b2e8-06de7a041638</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623680</IndexOffset>
+          <IndexOffset>625064</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Home.ErrorID</Name>
           <Oversample>0</Oversample>
@@ -3411,7 +3410,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>8fa67664-3fdf-4ee1-9869-28499fc490b1</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>622064</IndexOffset>
+          <IndexOffset>623448</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Stop.Execute</Name>
           <Oversample>0</Oversample>
@@ -3506,7 +3505,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>f0a41e1e-3aed-46b2-88a0-01dc35750acd</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>622129</IndexOffset>
+          <IndexOffset>623513</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Stop.Busy</Name>
           <Oversample>0</Oversample>
@@ -3601,7 +3600,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>005948fb-a824-4d63-a66c-4ad5852e4c8c</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>622128</IndexOffset>
+          <IndexOffset>623512</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Stop.Done</Name>
           <Oversample>0</Oversample>
@@ -3696,7 +3695,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>a649ad13-ef00-4362-8e6f-eedaca980132</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>622131</IndexOffset>
+          <IndexOffset>623515</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Stop.CommandAborted</Name>
           <Oversample>0</Oversample>
@@ -3791,7 +3790,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>e1feb496-bf68-4299-a96c-1d6b213764ca</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>622132</IndexOffset>
+          <IndexOffset>623516</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Stop.Error</Name>
           <Oversample>0</Oversample>
@@ -3886,7 +3885,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>2ed346bf-e474-4248-bf7a-aa46adc1818e</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>622136</IndexOffset>
+          <IndexOffset>623520</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Stop.ErrorID</Name>
           <Oversample>0</Oversample>
@@ -3981,7 +3980,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>4ee2dfd2-d9ed-497c-9d4c-7e11ec3e81cd</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616736</IndexOffset>
+          <IndexOffset>618120</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Power.Enable</Name>
           <Oversample>0</Oversample>
@@ -4076,7 +4075,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>53b583d3-d135-474c-98f1-b84c05fec510</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616755</IndexOffset>
+          <IndexOffset>618139</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Power.Status</Name>
           <Oversample>0</Oversample>
@@ -4171,7 +4170,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>5df0eb6e-03d4-457a-83c0-94ef59cae8c5</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616758</IndexOffset>
+          <IndexOffset>618142</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Power.Error</Name>
           <Oversample>0</Oversample>
@@ -4266,7 +4265,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>255de0f3-b5dd-41e8-9a96-7bd8ac6d15ce</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616760</IndexOffset>
+          <IndexOffset>618144</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Power.ErrorID</Name>
           <Oversample>0</Oversample>
@@ -4361,7 +4360,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>b3c99ef7-844e-429b-9f98-9f133fd45bf2</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623475</IndexOffset>
+          <IndexOffset>624859</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.Error</Name>
           <Oversample>0</Oversample>
@@ -4456,7 +4455,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>bd3a2e2e-6739-4dcc-8911-a0c7891032a4</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623476</IndexOffset>
+          <IndexOffset>624860</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.ErrorID</Name>
           <Oversample>0</Oversample>
@@ -4551,7 +4550,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>0104d419-de0c-4b7e-998c-0e0b5921ddfb</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623535</IndexOffset>
+          <IndexOffset>624919</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.Status.Homing</Name>
           <Oversample>0</Oversample>
@@ -4646,7 +4645,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>f4f6d487-be66-433b-a7be-05c3f29f57e0</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623530</IndexOffset>
+          <IndexOffset>624914</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.Status.Stopping</Name>
           <Oversample>0</Oversample>
@@ -4741,7 +4740,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>08e9f218-e6ac-4a2d-890e-315dc5340fba</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623531</IndexOffset>
+          <IndexOffset>624915</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.Status.StandStill</Name>
           <Oversample>0</Oversample>
@@ -4836,7 +4835,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>ee99f82b-9220-41d2-8783-3ae8076722bf</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623528</IndexOffset>
+          <IndexOffset>624912</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.Status.ErrorStop</Name>
           <Oversample>0</Oversample>
@@ -4931,7 +4930,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>3c6b53b7-41c8-4731-a633-e7db6932caa5</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>623529</IndexOffset>
+          <IndexOffset>624913</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.Axis_Status.Status.Disabled</Name>
           <Oversample>0</Oversample>
@@ -5026,7 +5025,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>7a03720c-f17e-4546-afa2-76ace17b827f</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>631126</IndexOffset>
+          <IndexOffset>632510</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.HomeCommand.Execute</Name>
           <Oversample>0</Oversample>
@@ -5121,7 +5120,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>ca034181-afda-41cd-aa6a-73f174dbcf92</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>631127</IndexOffset>
+          <IndexOffset>632511</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.HomeCommand.Pending</Name>
           <Oversample>0</Oversample>
@@ -5216,7 +5215,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>44a149e5-34ca-4aa1-9b3e-f2ab9c92a396</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>631158</IndexOffset>
+          <IndexOffset>632542</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.StopCommand.Execute</Name>
           <Oversample>0</Oversample>
@@ -5311,7 +5310,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>d91e8223-1907-41fc-97e0-b150cefe2ea0</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>631159</IndexOffset>
+          <IndexOffset>632543</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.StopCommand.Pending</Name>
           <Oversample>0</Oversample>
@@ -5406,7 +5405,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>ddf2dafd-8bc1-4a39-9d20-1e211a72d50f</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>631160</IndexOffset>
+          <IndexOffset>632544</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.StopCommand.Joined</Name>
           <Oversample>0</Oversample>
@@ -5502,7 +5501,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>d5f9e679-28ce-4868-a218-b94168db8944</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616683</IndexOffset>
+          <IndexOffset>618067</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.CommandAborted</Name>
           <Oversample>0</Oversample>
@@ -5597,7 +5596,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>eac42fdf-8068-4ed5-901c-c4650049bf7a</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616677</IndexOffset>
+          <IndexOffset>618061</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>fbAxis.StopDone</Name>
           <Oversample>0</Oversample>
@@ -5692,7 +5691,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>745cb335-171f-4012-8218-1f39ab4a0dc6</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>639480</IndexOffset>
+          <IndexOffset>640912</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>refAxis.NcToPlc.StateDWord</Name>
           <Oversample>0</Oversample>
@@ -5787,7 +5786,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>95760225-a2ab-41a9-b9e9-f4e8837412b0</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>639484</IndexOffset>
+          <IndexOffset>640916</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>refAxis.NcToPlc.ErrorCode</Name>
           <Oversample>0</Oversample>
@@ -5882,7 +5881,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>ce94a284-e3af-4423-9c4a-2cad10f9aee3</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>639544</IndexOffset>
+          <IndexOffset>640976</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>refAxis.NcToPlc.ActVelo</Name>
           <Oversample>0</Oversample>
@@ -5977,7 +5976,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>00e1da11-dbfa-4681-8546-9182574bda04</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>639520</IndexOffset>
+          <IndexOffset>640952</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>refAxis.NcToPlc.ActPos</Name>
           <Oversample>0</Oversample>
@@ -6072,7 +6071,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>4f874778-1c79-4589-9dc9-7b2df3bc8f08</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>639352</IndexOffset>
+          <IndexOffset>640784</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>refAxis.PlcToNc.ControlDWord</Name>
           <Oversample>0</Oversample>
@@ -6166,8 +6165,8 @@
           <FileHandle>65</FileHandle>
           <ForceOversampling>false</ForceOversampling>
           <Guid>7d680604-a517-476a-b430-0861b7cb6156</Guid>
-          <IndexGroup>61472</IndexGroup>
-          <IndexOffset>639339</IndexOffset>
+          <IndexGroup>16448</IndexGroup>
+          <IndexOffset>640771</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>IbLimitFar</Name>
           <Oversample>0</Oversample>
@@ -6262,7 +6261,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>183c9033-74df-4f18-8c25-4fda214f4e13</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>633609</IndexOffset>
+          <IndexOffset>635041</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>bHoldOnStop</Name>
           <Oversample>0</Oversample>
@@ -6357,7 +6356,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>5fa6df03-47ab-4186-a251-a18770297048</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>616588</IndexOffset>
+          <IndexOffset>617972</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>nErrorID</Name>
           <Oversample>0</Oversample>
@@ -6430,7 +6429,7 @@
           <ArrayLength>0</ArrayLength>
           <BaseSampleTime>100000</BaseSampleTime>
           <ChannelStyleInformation />
-          <Comment> boolean, TRUE: Stop motion OF telescope immediately, set goto AND track TO FALSE. FALSE: Allow motion OF telescope again via track/goto).	</Comment>
+          <Comment> edge-triggered: rising edge stops all motion at once, ends track/goto/slew (method: Stop)</Comment>
           <CompressionMode>Uncompressed</CompressionMode>
           <ContextMask>0</ContextMask>
           <DataAccess>
@@ -6452,7 +6451,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>cbfd3a59-4aa9-472f-b0ed-6a10aa38949b</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>779950</IndexOffset>
+          <IndexOffset>801062</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>TelescopeControl.bStop</Name>
           <Oversample>0</Oversample>
@@ -6547,7 +6546,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>f20895a9-f184-4162-9d25-1857ef0ad126</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>812170</IndexOffset>
+          <IndexOffset>833450</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>TelescopeControl.bError</Name>
           <Oversample>0</Oversample>
@@ -6642,7 +6641,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>fc1e5b92-9429-4af5-b1af-0dc11f12f31f</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>780568</IndexOffset>
+          <IndexOffset>801688</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>TelescopeControl.TCS_command</Name>
           <Oversample>0</Oversample>
@@ -6737,7 +6736,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>68cd44f8-e977-4bd6-a2d7-dabb1fa5c77e</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>915281</IndexOffset>
+          <IndexOffset>942201</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>TelescopeControl.bFocusErrorPark</Name>
           <Oversample>0</Oversample>
@@ -6832,7 +6831,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>1599e284-8d6f-4fb3-8fc8-6593e7b9872b</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>875236</IndexOffset>
+          <IndexOffset>899254</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>TelescopeControl.eParkStage</Name>
           <Oversample>0</Oversample>
@@ -6927,7 +6926,7 @@
           <ForceOversampling>false</ForceOversampling>
           <Guid>b8684e81-c403-4887-889b-5df5ad67c7d0</Guid>
           <IndexGroup>16448</IndexGroup>
-          <IndexOffset>570592</IndexOffset>
+          <IndexOffset>572003</IndexOffset>
           <IsHistorical>false</IsHistorical>
           <Name>HydraulicsControl.bEnable</Name>
           <Oversample>0</Oversample>
