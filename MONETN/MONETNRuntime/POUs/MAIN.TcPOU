@@ -87,7 +87,7 @@ VAR CONSTANT
 	nOilLevelMinValid	: INT := 450;
 	nOilLevelMaxValid	: INT := 12000;
 	telescopeConfig		: ST_TelescopeConfig := (longitude := -104.0217, latitude := 30.6714, altitude := 2000.0, 
-												 azimuthPark := 190, elevationPark := 60, derotatorPark := 0.0, focusPark := 38.241, 
+												 azimuthPark := 190, elevationPark := 60, derotatorPark := 0.0, focusPark := 49.6, 
 												 azimuthHome := 190, elevationHome := 40, derotatorHome := 0.0,
 												 name := 'MONET/N', diameter := 1.2, cabinet := 'Beckhoff', manufacturer := 'Halfmann, Haidenhain, Beckhoff',
 												 mountOptions := 'ALT-AZ', mount := 'ALT_AZ');
@@ -314,7 +314,7 @@ Hmi.astAxisInfo[1].bCanGoHome := TRUE;	Hmi.astAxisInfo[1].fHome := telescopeConf
 Hmi.astAxisInfo[2].bCanGoHome := TRUE;	Hmi.astAxisInfo[2].fHome := telescopeConfig.elevationHome;
 Hmi.astAxisInfo[3].bCanGoHome := TRUE;	Hmi.astAxisInfo[3].fHome := telescopeConfig.derotatorHome;
 // The focus slot takes its descriptor from stFocusInfo (not from astAxisInfo): "Home" goes to the park position, a MoveFocus
-// within FocusControl.MinPosition..MaxPosition (0.5..91.5, the park position 38.241 is inside)
+// within FocusControl.MinPosition..MaxPosition (0.5..91.5, the park position 49.6 is inside)
 Hmi.stFocusInfo := stHmiFocusInfo;
 Hmi.stFocusInfo.bCanGoHome := TRUE;	Hmi.stFocusInfo.fHome := telescopeConfig.focusPark;
 Hmi(
