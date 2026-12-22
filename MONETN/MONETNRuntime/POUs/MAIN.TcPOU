@@ -30,6 +30,7 @@ VAR
 	PendantControl		: FB_MonetPendantControl(comm := fbComm);
 	LocalOperation		: FB_MonetLocalOperation;	// power-on or park from the HMI with the switch on Local, confirmed with the cabinet Start button
 	TelescopeAuxiliary	: FB_MonetnTelescopeAuxiliary(comm := fbComm);	// mirror temperatures M1/M2
+	AxisReset			: FB_MonetAxisReset;	// reset button: axes and focus once the safety is ready again, then everything else
 	MqttWatchdog		: FB_MonetMqttWatchdog(comm := fbComm);	// park + close roof after 30 s without broker (MONETcommon)
 	// UPS in front of the telescope: park + close roof while it runs on battery (MONETcommon). The CX cannot reach the UPS,
 	// so it is read through tools/ups-relay on the engineering PC.
@@ -200,7 +201,8 @@ END_IF
 
 // clear errors: SafetyHandling.resetRequest (see call below) toggles Restart/ErrAck,
 // here the cabinet/pendant reset button also resets covers, hydraulics and, in automatic mode, the
-// telescope control (the only way to clear a latched bInterrupted)
+// telescope control (the only way to clear a latched bInterrupted); AxisReset below does the axes and repeats all of this,
+// in every mode, once the safety is ready
 IF CabinetControl.IsResetPushed() OR PendantControl.IbResetButton THEN
 	CoverControl.Reset();
 	HydraulicsControl.Reset();
@@ -504,6 +506,25 @@ CabinetControl.SetBlinkPower(E_Blink.on);
 
 // do safety
 SafetyHandling(resetRequest := CabinetControl.IsResetPushed() OR PendantControl.IbResetButton);
+// after SafetyHandling, so that its sequence already runs in the scan of the press
+AxisReset(
+	fbElevation		:= ElevationControl,
+	fbAzimuth		:= AzimuthControl,
+	fbDerotator		:= DerotatorControl,
+	fbFocus			:= FocusControl,
+	bResetRequest	:= CabinetControl.IsResetPushed() OR PendantControl.IbResetButton,
+	bSafetyReady	:= SafetyHandling.bSafetyReady AND NOT SafetyHandling.SequenceBusy,
+	bDisableAxes	:= eTelescopeMode <> E_TelescopeMode.automatic AND NOT LocalOperation.bRunAutomatic);
+// the rest of the reset button, now that the safety and the axes are back: in every mode, the telescope error and the roof close
+// request included (each stays while its cause is there)
+IF AxisReset.bDone THEN
+	CoverControl.Reset();
+	HydraulicsControl.Reset();
+	IF RoofControl.State = BROTLib.E_RoofState.error THEN
+		RoofControl.Reset();
+	END_IF
+	TelescopeControl.Reset();
+END_IF
 
 // telemetry
 commTimer(IN:=TRUE);
